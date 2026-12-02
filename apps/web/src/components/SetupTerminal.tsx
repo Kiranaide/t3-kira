@@ -3,6 +3,7 @@ import type { EnvironmentId, ProviderInstanceId, ServerConfig } from "@t3tools/c
 import { AuthTerminalOperateScope, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import * as Schema from "effect/Schema";
+import { T, useGT, Var } from "gt-react";
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../appearanceFonts";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { randomUUID } from "../lib/utils";
@@ -25,13 +26,16 @@ export interface SetupTerminalSession {
 
 export function SetupTerminal({
   session,
+  terminalLabel,
   onCommandFinished,
   onClose,
 }: {
   readonly session: SetupTerminalSession;
+  readonly terminalLabel: string;
   readonly onCommandFinished: () => void;
   readonly onClose: () => void;
 }) {
+  const gt = useGT();
   const { command, cwd, driver, environmentId, keybindings, providerInstanceId } = session;
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
   const [advancedTypography] = useLocalStorage(
@@ -147,18 +151,21 @@ export function SetupTerminal({
       <div className="flex items-center justify-between border-b border-border/60 bg-background/60 px-3 py-1.5">
         <span className="text-2xs font-medium text-muted-foreground">
           {!canOperateTerminal ? (
-            "This connection cannot control terminals."
+            gt`This connection cannot control terminals.`
           ) : setupState === "writeFailed" ? (
-            <>
-              Run <code className="rounded bg-muted px-1 font-mono">{command}</code> in this
-              terminal.
-            </>
+            <T>
+              Run{" "}
+              <code className="rounded bg-muted px-1 font-mono">
+                <Var>{command}</Var>
+              </code>{" "}
+              in this terminal.
+            </T>
           ) : setupState === "ready" ? (
-            "Review the command, then press Enter to run it."
+            gt`Review the command, then press Enter to run it.`
           ) : setupState === "openFailed" ? (
-            "Could not open the setup terminal."
+            gt`Could not open the setup terminal.`
           ) : (
-            "Preparing command..."
+            gt`Preparing command...`
           )}
         </span>
         <div className="flex items-center gap-1">
@@ -173,11 +180,11 @@ export function SetupTerminal({
                 }
               }}
             >
-              Retry
+              <T>Retry</T>
             </Button>
           ) : null}
           <Button size="xs" variant="ghost-muted" onClick={onClose}>
-            Close
+            <T>Close</T>
           </Button>
         </div>
       </div>
@@ -187,7 +194,7 @@ export function SetupTerminal({
             threadRef={threadRef}
             threadId={SETUP_THREAD_ID}
             terminalId={terminalId}
-            terminalLabel={driver}
+            terminalLabel={terminalLabel}
             cwd={cwd}
             {...(providerInstanceId === undefined ? {} : { providerInstanceId })}
             advancedTypography={advancedTypography}
