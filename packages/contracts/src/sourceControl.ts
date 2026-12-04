@@ -203,6 +203,18 @@ export const GitActivityResult = Schema.Struct({
 });
 export type GitActivityResult = typeof GitActivityResult.Type;
 
+/** Why a host refused or could not serve a call, where the provider can tell. Reported in analytics. */
+export const SourceControlFailureReason = Schema.Literals([
+  "missing-tool",
+  "unauthenticated",
+  "forbidden",
+  "rate-limited",
+  "not-found",
+  "unreachable",
+  "invalid",
+]);
+export type SourceControlFailureReason = typeof SourceControlFailureReason.Type;
+
 export class SourceControlProviderError extends Schema.TaggedError<SourceControlProviderError>()(
   "SourceControlProviderError",
   {
@@ -212,6 +224,7 @@ export class SourceControlProviderError extends Schema.TaggedError<SourceControl
     command: Schema.optional(Schema.String),
     repository: Schema.optional(Schema.String),
     reference: Schema.optional(Schema.String),
+    reason: Schema.optional(SourceControlFailureReason),
     detail: Schema.String,
     cause: Schema.optional(Schema.Defect()),
   },
