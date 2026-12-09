@@ -47,13 +47,14 @@ export const make = Effect.gen(function* () {
         );
         const providers = (yield* discovery.discover).sourceControlProviders;
         const results = yield* Effect.forEach(
-          drivers,
-          ({ driver, instance }) => {
-            const provider = providers.find((entry) => entry.kind === driver.kind);
-            return instance.activity !== undefined && provider !== undefined
-              ? instance.activity({ auth: provider.auth, startDate, endDate })
-              : Effect.succeed({ accounts: [], commits: [] });
-          },
+          providers,
+          (provider) =>
+            Effect.gen(function* () {
+              const instance = yield* drivers.get(provider.kind);
+              return instance?.activity === undefined
+                ? { accounts: [], commits: [] }
+                : yield* instance.activity({ auth: provider.auth, startDate, endDate });
+            }),
           { concurrency: 2 },
         );
         return {

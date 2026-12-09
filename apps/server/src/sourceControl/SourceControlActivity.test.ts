@@ -37,7 +37,7 @@ describe("source control activity", () => {
   it.effect("caches the same UTC year, refreshes explicitly, and rolls over at midnight", () => {
     let reads = 0;
     const dependencies = Layer.mergeAll(
-      Layer.succeed(BuiltInDrivers.SourceControlDrivers, []),
+      Layer.succeed(BuiltInDrivers.SourceControlDrivers, BuiltInDrivers.fromInstances([])),
       Layer.succeed(SourceControlDiscovery.SourceControlDiscovery, {
         discover: Effect.sync(() => {
           reads++;
