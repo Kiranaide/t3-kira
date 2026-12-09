@@ -1071,8 +1071,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
   ];
 }
 
-// Prepared bytecode adds one loose file per bundled server module.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 110;
+// The prepared server bytecode adds about 70 loose files to the Windows payload.
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 150;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
